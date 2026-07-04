@@ -61,8 +61,8 @@ export const socialLinks: SocialLink[] = [
 export const aboutParagraphs: string[] = [
   "I love building things that solve real problems.",
   "I care deeply about my craft. The aesthetic of the interface, the smoothness of the experience, the small product decisions, the system behind the interface, and the moment when a rough idea finally becomes alive.",
-  "I focus on apps, dashboards, and business systems that need more than just good-looking screens. My work combines frontend development, backend integration, and product thinking: clear flows, structured data, reliable APIs, and interfaces that are easy to use in real conditions.",
-  "I work mainly with React, TypeScript, Flutter, and Firebase, building cross-platform apps, admin panels, booking systems, and operational tools. I care about how a product feels, how it behaves, and how easy it is to maintain after launch.",
+  "I focus on apps, websites, and business systems that need more than just good-looking screens. My work combines frontend development, backend integration, and product thinking: clear flows, structured data, reliable APIs, and interfaces that are easy to use in real conditions.",
+  "I work mainly with Flutter, React, TypeScript, and Firebase, building cross-platform apps, admin panels, booking systems, and operational tools. I care about how a product feels, how it behaves, and how easy it is to maintain after launch.",
   "My strength is bridging the gap between design and engineering. I can take a rough idea, define the structure, map the user flow, design the interface, connect the backend, and ship a usable MVP.",
 ];
 
