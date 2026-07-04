@@ -102,7 +102,7 @@ export const experiences: Experience[] = [
     dateRange: "2017 — 2021",
     title: "IT Specialist",
     company: "Private company",
-    companyUrl: "#",
+    companyUrl: "/",
     description:
       "Hands-on generalist role covering infrastructure, support, and early development in Tbilisi. Managed internal systems, devices, and networks; built small websites and tools; and resolved technical issues across departments.",
     technologies: ["Networking", "JavaScript", "Web", "IT"],
