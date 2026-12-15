@@ -113,6 +113,39 @@ export const experiences: Experience[] = [
 
 export const projects: Project[] = [
   {
+    title: "Logis.ge",
+    description:
+      "Full-stack developer of a trilingual (Georgian, English, Turkish) marketplace for renting warehouse and storage space across Georgia. Seekers search 13 storage types, from small units and cold storage to open yards, by district, region, and area, then contact owners directly by phone, WhatsApp, or a message from the listing. Owners post their own warehouses and confirm free space each month, so every listing shows its last-confirmed date alongside specs like ceiling height, loading docks, and price per m² or for the whole space.",
+    url: "https://logis.ge/",
+    technologies: [
+      "Next.js",
+      "React",
+      "Payload CMS",
+      "Tailwind CSS",
+      "i18n",
+      "Cloudflare",
+    ],
+  },
+  {
+    title: "Skybox Group",
+    description:
+      "Co-founder of a game development studio that builds original casino games end to end, from IP and game math to simulation, and supplies them to licensed operators. Skybox is a content supplier, not an operator: operators run each title under their own licenses. Its debut, Cosmic Buzz, is live on Stake. The studio site is built in React and Vite, with interactive canvas scenes.",
+    url: "https://www.skybox.group/",
+    technologies: ["React", "Vite", "Canvas", "Vercel"],
+  },
+  {
+    title: "Cosmic Buzz",
+    description:
+      "A burst game built for Stake, where a simulated fruit-fly brain steers a pixel-art fly through space, shooting monsters and asteroids to spill fruit while cosmic features multiply, square, or halve the return. The brain is a leaky integrate-and-fire model running over the real FlyWire connectome (7,486 neurons, 144,677 connections) in integer Q16.16 fixed-point, with no floating point and a lookup table for every nonlinearity, so each round is bit-identical on any machine. Rounds are simulated and archived before release, then replayed exactly in the browser across three modes: Standard, Safe Orbit, and Singularity.",
+    url: "https://stake.com/casino/games/skyboxgroup-cosmic-buzz",
+    technologies: [
+      "Spiking neural network",
+      "FlyWire connectome",
+      "Q16.16 fixed-point",
+      "Deterministic simulation",
+    ],
+  },
+  {
     title: "NKVTS.NET editor portfolio",
     description:
       "A single-page portfolio for a video editor built with React, TypeScript, and GSAP (ScrollTrigger + ScrollSmoother). The hero is a photoreal CRT room where six TVs play reels on hover and scroll drives a pinned zoom through the center screen into the content below. Desktop gets the full interactive experience; mobile uses a lighter path with the same content, including horizontal process scroll, featured project embeds, and section navigation without sacrificing performance.",
@@ -147,29 +180,5 @@ export const projects: Project[] = [
       "Node.js",
       "RBAC",
     ],
-  },
-  {
-    title: "The 5-Minute Rule",
-    description:
-      "Minimal app designed to reduce friction and trigger immediate action.",
-    url: "https://apps.apple.com/us/app/the-5-minute-rule/id6759627808",
-    repoUrl: "https://github.com/tezogogaladze/the-5-minute-rule",
-    technologies: ["Flutter", "Dart", "iOS", "Android"],
-  },
-  {
-    title: "AR viewer",
-    description:
-      "Web-based AR product viewer using WebXR with iOS USDZ fallback.",
-    url: "https://ar-viewer-rouge.vercel.app/",
-    repoUrl: "https://github.com/tezogogaladze/ar-viewer",
-    technologies: ["Three.js", "WebXR", "JavaScript", "GLTF", "USDZ"],
-  },
-  {
-    title: "Expo",
-    description:
-      "High-end showroom-style website concept for product and interior presentation.",
-    url: "https://expo-inky.vercel.app/",
-    repoUrl: "https://github.com/tezogogaladze/expo",
-    technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
   },
 ];
