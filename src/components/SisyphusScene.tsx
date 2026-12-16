@@ -14,6 +14,9 @@ const BOULDER = { x: 0.5988, y: 0.2518, r: 0.1518 };
 // the introduction beside the drawing from these numbers; change both together.
 const ART_CENTER = { x: 0.35, y: 0.468 };
 const ART_SIZE = { ofHeight: 0.737, ofWidth: 0.46 };
+// The background dots end at the top of the scroll cue's row, which Hero.tsx
+// sets at the foot of the first viewport, 2.5rem tall; change both together.
+const SCROLL_CUE_PX = 40;
 // Plate framing (phones): the drawing fills ~80% of the plate, so the plate
 // is drawn larger than its box to let the drawing fill the box instead.
 const PLATE_FILL = 0.86;
@@ -37,6 +40,7 @@ precision highp float;
 
 uniform vec2 uRes;         // canvas, device px
 uniform float uFrameH;     // first-viewport height, device px
+uniform float uDotsEnd;    // where the background dots end, device px from the top
 uniform float uTime;       // seconds
 uniform vec3 uArt;         // plate top-left x, y and size, device px
 uniform vec3 uBoulder;     // boulder centre x, y and radius, device px
@@ -84,9 +88,8 @@ float field(vec2 p) {
   if (uPlate > 0.5) {
     f *= 1.0 - smoothstep(0.36, 0.5, length(p / uRes - 0.5));
   } else {
-    // Full strength down to the scroll cue at the foot of the first viewport,
-    // then gone across the 5vh of hero below it.
-    f *= 1.0 - smoothstep(1.0, 1.05, p.y / uFrameH);
+    // Full strength down to the scroll cue, ending a cell above its row.
+    f *= 1.0 - smoothstep(uDotsEnd - uCell, uDotsEnd, p.y);
   }
   return f;
 }
@@ -282,6 +285,7 @@ export default function SisyphusScene({ framing = "background" }: { framing?: Fr
         const cell = size / CELLS_ACROSS;
         gl.uniform2f(u("uRes"), canvas.width, canvas.height);
         gl.uniform1f(u("uFrameH"), frameH);
+        gl.uniform1f(u("uDotsEnd"), frameH - SCROLL_CUE_PX * dpr);
         gl.uniform3f(u("uArt"), x, y, size);
         gl.uniform3f(u("uBoulder"), x + BOULDER.x * size, y + BOULDER.y * size, BOULDER.r * size);
         gl.uniform1f(u("uCell"), cell);

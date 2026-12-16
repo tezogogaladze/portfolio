@@ -130,7 +130,8 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Scroll cue */}
+      {/* Scroll cue. The scene's dots end at the top of its 2.5rem row
+          (SCROLL_CUE_PX in SisyphusScene.tsx). */}
       <div className="absolute inset-x-0 bottom-[5vh] z-20">
         <div className="container mx-auto flex justify-end px-4 lg:px-8">
           <a
