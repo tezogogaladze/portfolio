@@ -61,9 +61,10 @@ const float HALFTONE_GRAY = 0.616;
 const float DOT_CLOCK = 0.03 * 60.0;
 const float SPHERE_CLOCK = 0.5 * 60.0;
 
-mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }
-mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c); }
-mat3 rotZ(float a) { float c = cos(a), s = sin(a); return mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0); }
+// Rotations written as the reference scene writes them.
+mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, -s, 0.0, s, c); }
+mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, s, 0.0, 1.0, 0.0, -s, 0.0, c); }
+mat3 rotZ(float a) { float c = cos(a), s = sin(a); return mat3(c, -s, 0.0, s, c, 0.0, 0.0, 0.0, 1.0); }
 
 bool inPlate(vec2 uv) {
   return all(greaterThanEqual(uv, vec2(0.0))) && all(lessThan(uv, vec2(1.0)));
@@ -94,31 +95,66 @@ float field(vec2 p) {
   return f;
 }
 
-// The boulder: a glass sphere with a rippled skin that refracts the dots
-// behind it, with a fresnel rim and a highlight from the upper left.
+// The boulder, after the reference scene's glass sphere. Its skin is a unit
+// sphere in a turning frame, pushed out along (1,1,1) by stripes, and lit
+// from the dots behind it. Each cell takes the reference camera's ray, meets
+// the skin and reads its normal there as the reference does, so the stripes
+// tilt the light. That light is the dot field refracted at twelve strengths
+// per colour and averaged, which smears the dots into soft bands.
+const float BALL_UV = 0.17058;     // the reference sphere's radius, in frame heights
+const float BALL_K = 1.01 / 0.254; // frame units to the sphere's own
+// The reference turns its stripes to (1,0,1), but its untwisted twist still
+// swaps y and z first, so they run along (1,1,0) of the turning frame.
+const vec3 STRIPES = 40.0 * vec3(0.70710678, 0.70710678, 0.0);
+const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+const vec3 DISPERSION = vec3(0.03, 0.06, 0.1) * 0.3;
+
+float skin(vec3 p, mat3 m, float aspect) {
+  vec3 a = m * (BALL_K * vec3(p.x * aspect, p.yz));
+  return length(a + 0.00525 * abs(sin(dot(STRIPES, a)))) - 1.0;
+}
+
+// The dots seen along a refracted ray. Off the frame the reference repeats
+// the frame's edge, as its texture clamps there.
+float seen(vec2 q, vec3 r, vec2 frame) {
+  return pattern(clamp(q + vec2(-r.x, r.y) * frame, vec2(0.5), frame - 0.5));
+}
+
 float boulder(vec2 q, out bool inside) {
   vec2 d = (q - uBoulder.xy) / uBoulder.z;
-  float rr = dot(d, d);
-  inside = rr < 1.0;
+  inside = dot(d, d) < 1.0;
   if (!inside) return 0.0;
-  vec3 n = vec3(d.x, -d.y, -sqrt(1.0 - rr));
-  float t = uTime * SPHERE_CLOCK * 0.02;
-  mat3 orient = rotZ(2.7653) * rotY(1.3547) * rotX(-8.6233);
-  mat3 spin = rotX(-0.49 * t) * rotY(1.01 * t);
-  mat3 m = spin * orient;
-  vec3 g = 40.0 * vec3(0.70710678, 0.0, 0.70710678);
-  float u = dot(g, m * n);
-  vec3 ripple = sign(sin(u)) * cos(u) * (transpose(m) * g);
-  vec3 nn = normalize(n + 0.00525 * ripple);
 
-  vec2 uv = (q - uBoulder.xy) / vec2(uRes.x, -uFrameH);
-  vec3 rd = vec3(uv * 0.1763, 0.5);
-  vec3 refr = refract(rd, nn, 1.0 / 1.125);
-  float lum = pattern(q + vec2(-refr.x * uRes.x, refr.y * uFrameH));
-  float fres = pow(1.0 - abs(dot(rd, nn)), 8.0) * 0.5;
-  vec3 halfway = normalize(vec3(-0.464, 0.611, -3.0) + rd);
-  float spec = pow(max(dot(nn, halfway), 0.0), 32.01) * 0.5;
-  return lum + fres + spec;
+  vec2 frame = vec2(uRes.x, uFrameH);
+  float aspect = frame.x / frame.y;
+  float t = uTime * SPHERE_CLOCK * 0.02;
+  mat3 m = rotX(-0.49 * t) * rotY(1.01 * t) * rotZ(2.76523) * rotY(1.35494) * rotX(-8.62342);
+
+  // The ray, and where it meets the skin: the reference stops its march
+  // about 1.2% outside the unit sphere.
+  vec3 ro = vec3(0.0, 0.0, -4.25);
+  vec3 rd = vec3(vec2(d.x / aspect, -d.y) * BALL_UV * 0.17633, 0.5);
+  vec3 o = BALL_K * ro;
+  vec3 b = BALL_K * vec3(rd.x * aspect, rd.yz);
+  float ob = dot(o, b);
+  float bb = dot(b, b);
+  float hit = (-ob - sqrt(max(ob * ob - bb * (dot(o, o) - 1.024), 0.0))) / bb;
+  vec3 p = ro + hit * rd;
+  vec2 e = vec2(0.002, -0.002);
+  vec3 n = normalize(e.xyy * skin(p + e.xyy, m, aspect) + e.yyx * skin(p + e.yyx, m, aspect)
+                   + e.yxy * skin(p + e.yxy, m, aspect) + e.xxx * skin(p + e.xxx, m, aspect));
+
+  vec3 light = vec3(0.0);
+  for (int i = 0; i < 12; i++) {
+    vec3 ior = 1.0 / (1.125 + float(i) / 12.0 * DISPERSION);
+    light += vec3(seen(q, refract(rd, n, ior.r), frame),
+                  seen(q, refract(rd, n, ior.g), frame),
+                  seen(q, refract(rd, n, ior.b), frame));
+  }
+  float fres = pow(1.0 - abs(dot(rd, n)), 8.0) * 0.5;
+  vec3 halfway = normalize(vec3(-0.46265, 0.61211, -3.0) + rd);
+  float spec = pow(max(dot(n, halfway), 0.0), 32.01) * 0.5;
+  return dot(LUMA, light) / 12.0 + fres + spec;
 }
 
 void main() {
