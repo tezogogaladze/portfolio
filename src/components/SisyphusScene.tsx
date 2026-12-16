@@ -84,7 +84,9 @@ float field(vec2 p) {
   if (uPlate > 0.5) {
     f *= 1.0 - smoothstep(0.36, 0.5, length(p / uRes - 0.5));
   } else {
-    f *= 1.0 - smoothstep(0.8, 0.9, p.y / uFrameH);
+    // Full strength down to the scroll cue at the foot of the first viewport,
+    // then gone across the 5vh of hero below it.
+    f *= 1.0 - smoothstep(1.0, 1.05, p.y / uFrameH);
   }
   return f;
 }
