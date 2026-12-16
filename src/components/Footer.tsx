@@ -1,4 +1,4 @@
-import { personalInfo, socialLinks } from "@/data/content";
+import { socialLinks } from "@/data/content";
 import { ArrowUpIcon, ArrowUpRightIcon } from "./icons";
 
 const credit =
@@ -13,8 +13,6 @@ function Credit({ href, children }: { href: string; children: string }) {
 }
 
 export default function Footer() {
-  const links = [...socialLinks, { label: "Résumé", url: personalInfo.resumeUrl }];
-
   return (
     <footer className="relative border-t border-white/20 bg-black">
       <div className="container mx-auto grid gap-10 px-6 pb-16 pt-12 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:pb-20 lg:pt-16">
@@ -30,7 +28,7 @@ export default function Footer() {
 
         <div className="flex flex-col gap-4 lg:col-span-5 lg:items-end">
           <ul className="flex flex-wrap gap-x-6 text-[10px] uppercase tracking-wider text-white/60 lg:text-[11px]">
-            {links.map((link) => {
+            {socialLinks.map((link) => {
               const external = !link.url.startsWith("mailto:");
               return (
                 <li key={link.label}>

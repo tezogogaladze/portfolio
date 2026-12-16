@@ -22,7 +22,6 @@ export const personalInfo = {
   title: "UI-focused Product Engineer",
   blurb:
     "I design and build clean mobile and web products from idea to launch.",
-  resumeUrl: "/resume.pdf",
   location: { city: "Tbilisi", lat: "41.7151° N", long: "44.8271° E" },
 };
 

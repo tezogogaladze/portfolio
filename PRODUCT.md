@@ -12,7 +12,7 @@ People evaluating Tezo Gogaladze's work: hiring managers, recruiters and prospec
 
 ## Product Purpose
 
-The personal portfolio of Tezo Gogaladze, a UI-focused product engineer who designs and builds mobile and web products from idea to launch. Success is a visitor who knows who Tezo is, has opened at least one shipped project, and can reach the résumé or a contact channel without searching.
+The personal portfolio of Tezo Gogaladze, a UI-focused product engineer who designs and builds mobile and web products from idea to launch. Success is a visitor who knows who Tezo is, has opened at least one shipped project, and can reach a contact channel without searching.
 
 ## Positioning
 
@@ -20,7 +20,7 @@ The personal portfolio of Tezo Gogaladze, a UI-focused product engineer who desi
 
 ## Capabilities and Constraints
 
-- One page: hero (role, blurb, résumé and projects actions), Featured projects, footer colophon. The About and Experience sections were removed at the user's request on 2026-12-16; do not reintroduce them.
+- One page: hero (role, blurb and the projects action), Featured projects, footer colophon. The About and Experience sections were removed at the user's request on 2026-12-16; do not reintroduce them. The user removed the résumé (hero button, footer link and PDF) the same day.
 - The name is not displayed on the page: the user removed the TEZO wordmark and the name heading on 2026-12-16. The square-terminal icon alone marks the top bar.
 - Under the hero there is only the scroll cue. The user removed the links bar (its rule, the social links and the bar ornament) on 2026-12-16.
 - `/lookuptonight/privacy` is the LookUpTonight iOS app's privacy policy, linked from the App Store. Its text stays word for word.
@@ -37,11 +37,11 @@ The personal portfolio of Tezo Gogaladze, a UI-focused product engineer who desi
 
 ## Evidence on Hand
 
-- Six projects with live links and stacks in `src/data/content.ts`; the résumé at `public/resume.pdf`; GitHub, LinkedIn and email links.
+- Six projects with live links and stacks in `src/data/content.ts`; GitHub, LinkedIn and email links.
 - No project screenshots, testimonials, client logos or metrics exist. Do not invent them.
 
 ## Product Principles
 
 1. The work leads: after the introduction, the page is the projects.
 2. Every readout is true. Coordinates, counts and labels state facts, never decorative system jargon.
-3. Contact stays easy to reach: the résumé sits in the first viewport, and GitHub, LinkedIn and email sit at the close.
+3. Contact stays easy to reach: GitHub, LinkedIn and email sit at the close.

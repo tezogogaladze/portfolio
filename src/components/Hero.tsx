@@ -2,12 +2,12 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { personalInfo } from "@/data/content";
 import SisyphusScene from "./SisyphusScene";
-import { ArrowDownIcon, ArrowUpRightIcon, SquareTerminalIcon } from "./icons";
+import { ArrowDownIcon, SquareTerminalIcon } from "./icons";
 
 const corner = "absolute z-20 size-8 border-white/30 lg:size-12";
 
 export default function Hero() {
-  const { title, blurb, resumeUrl, location } = personalInfo;
+  const { title, blurb, location } = personalInfo;
 
   return (
     <section aria-labelledby="hero-title" className="relative min-h-svh overflow-hidden bg-black">
@@ -58,8 +58,8 @@ export default function Hero() {
         <div className="w-full px-6 lg:absolute lg:top-[calc(46.8vh_-_0.4_*_var(--plate))] lg:left-[calc(35vw_+_0.4167_*_var(--plate))] lg:z-10 lg:w-[min(32rem,calc(65vw_-_0.4167_*_var(--plate)_-_4rem))] lg:px-0">
           <div className="relative max-w-lg">
             {/* Phones get the plate above the introduction. Its
-                height cap keeps the buttons clear of the scroll cue on short
-                screens (90svh − 400px is what the rest of the hero leaves). */}
+                height cap keeps the button clear of the scroll cue on short
+                screens (90svh − 400px leaves room for the rest of the hero). */}
             <div
               className="mx-auto mb-8 aspect-square w-full max-w-[min(100%,42svh,calc(90svh_-_400px))] lg:hidden"
               aria-hidden="true"
@@ -108,16 +108,6 @@ export default function Hero() {
                   aria-hidden="true"
                 />
                 VIEW PROJECTS
-              </a>
-              <a
-                href={resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 border border-white px-5 py-3 text-xs text-white transition-all duration-200 hover:bg-white hover:text-black lg:px-6 lg:py-2.5 lg:text-sm"
-              >
-                RÉSUMÉ
-                <ArrowUpRightIcon size={14} />
-                <span className="sr-only">(PDF, opens in a new tab)</span>
               </a>
             </div>
 
