@@ -1,6 +1,12 @@
 // ─── SITE CONTENT ───────────────────────────────────────────────────────────
 // Types are exported so you can reuse them across components.
 
+import type { StaticImageData } from "next/image";
+import cosmicBuzzBanner from "@/assets/banners/cosmic-buzz.jpg";
+import logisBanner from "@/assets/banners/logis.jpg";
+import nkvtsBanner from "@/assets/banners/nkvts.jpg";
+import skyboxBanner from "@/assets/banners/skybox.jpg";
+
 export type Project = {
   title: string;
   description: string;
@@ -9,6 +15,8 @@ export type Project = {
   /** Optional source repository. */
   repoUrl?: string;
   technologies: string[];
+  /** Optional 8:1 banner in the style of an old forum signature. */
+  banner?: { src: StaticImageData; alt: string };
 };
 
 export type SocialLink = {
@@ -50,6 +58,10 @@ export const projects: Project[] = [
       "i18n",
       "Cloudflare",
     ],
+    banner: {
+      src: logisBanner,
+      alt: "Logis.ge banner: the logo beside a map of Georgia with location pins and a warehouse, captioned “Warehouses • საქართველო”.",
+    },
   },
   {
     title: "Skybox Group",
@@ -57,6 +69,10 @@ export const projects: Project[] = [
       "Co-founder of a game development studio that builds original casino games end to end, from IP and game math to simulation, and supplies them to licensed operators. Skybox is a content supplier, not an operator: operators run each title under their own licenses. Its debut, Cosmic Buzz, is live on Stake. The studio site is built in React and Vite, with interactive canvas scenes.",
     url: "https://www.skybox.group/",
     technologies: ["React", "Vite", "Canvas", "Vercel"],
+    banner: {
+      src: skyboxBanner,
+      alt: "Skybox banner: “Skybox #001, debut: Cosmic Buzz” over clouds, bubbles and dice.",
+    },
   },
   {
     title: "Cosmic Buzz",
@@ -69,6 +85,10 @@ export const projects: Project[] = [
       "Q16.16 fixed-point",
       "Deterministic simulation",
     ],
+    banner: {
+      src: cosmicBuzzBanner,
+      alt: "Cosmic Buzz banner: a pixel-art fruit fly beside a ringed planet, captioned “A fruit fly brain, loose in a simulated universe”.",
+    },
   },
   {
     title: "NKVTS.NET editor portfolio",
@@ -83,6 +103,10 @@ export const projects: Project[] = [
       "ScrollSmoother",
       "Responsive",
     ],
+    banner: {
+      src: nkvtsBanner,
+      alt: "NKVTS.NET banner: a ukiyo-e landscape with a straw hill of coins, a pagoda, cherry blossom and a stone tower under a red sun.",
+    },
   },
   {
     title: "LookUpTonight",

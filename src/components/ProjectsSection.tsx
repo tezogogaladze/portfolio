@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { projects, type Project } from "@/data/content";
 import { ArrowUpRightIcon } from "./icons";
 
@@ -29,7 +30,7 @@ function ProjectRow({ project }: { project: Project }) {
           {project.description}
         </p>
 
-        <div className="lg:col-span-5 lg:row-start-2">
+        <div className="lg:col-span-5 lg:row-start-2 lg:flex lg:flex-col lg:items-start">
           <ul
             className="flex flex-wrap gap-y-1 text-[10px] uppercase tracking-wider text-white/50 lg:text-[11px]"
             aria-label="Technologies used"
@@ -51,6 +52,17 @@ function ProjectRow({ project }: { project: Project }) {
               <ArrowUpRightIcon size={10} />
               <span className="sr-only">for {project.title} on GitHub (opens in a new tab)</span>
             </a>
+          ) : null}
+          {/* The banner closes the entry, as a signature closes a forum post. */}
+          {project.banner ? (
+            <div className="mt-6 w-full lg:mt-auto lg:pt-6">
+              <Image
+                src={project.banner.src}
+                alt={project.banner.alt}
+                sizes="(min-width: 1536px) 595px, (min-width: 1024px) 38vw, calc(100vw - 3rem)"
+                className="h-auto w-full"
+              />
+            </div>
           ) : null}
         </div>
       </div>
