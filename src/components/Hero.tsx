@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { personalInfo } from "@/data/content";
 import SisyphusScene from "./SisyphusScene";
 import { ArrowDownIcon, ArrowUpRightIcon, SquareTerminalIcon } from "./icons";
@@ -44,10 +45,18 @@ export default function Hero() {
       <div className={`${corner} bottom-[5vh] left-0 border-b-2 border-l-2`} aria-hidden="true" />
       <div className={`${corner} bottom-[5vh] right-0 border-b-2 border-r-2`} aria-hidden="true" />
 
-      {/* Introduction */}
-      <div className="relative z-10 mt-[5vh] flex min-h-svh items-center justify-end pt-16 lg:pt-0">
-        <div className="w-full px-6 lg:w-1/2 lg:px-16 lg:pr-[10%]">
-          <div className="relative max-w-lg lg:ml-auto">
+      {/* Introduction. From lg it stands beside the drawing, level with the top
+          of its golden rectangle. The scene draws the plate min(73.7vh, 46vw)
+          square, centred 35vw across and 46.8vh down (ART_CENTER and ART_SIZE
+          in SisyphusScene.tsx). The rectangle's top is 0.4 plate above that
+          centre and its right edge 0.25 plate right of it; the introduction
+          starts a sixth of a plate past that edge. */}
+      <div
+        className="relative z-10 mt-[5vh] flex min-h-svh items-center justify-end pt-16 lg:static lg:block lg:pt-0"
+        style={{ "--plate": "min(73.7vh, 46vw)" } as CSSProperties}
+      >
+        <div className="w-full px-6 lg:absolute lg:top-[calc(46.8vh_-_0.4_*_var(--plate))] lg:left-[calc(35vw_+_0.4167_*_var(--plate))] lg:z-10 lg:w-[min(32rem,calc(65vw_-_0.4167_*_var(--plate)_-_4rem))] lg:px-0">
+          <div className="relative max-w-lg">
             {/* Phones get the plate above the introduction. Its
                 height cap keeps the buttons clear of the scroll cue on short
                 screens (90svh − 400px is what the rest of the hero leaves). */}

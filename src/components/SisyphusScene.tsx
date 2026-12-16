@@ -10,8 +10,9 @@ const ART_SRC = "/sisyphus.png";
 
 // The boulder inside the plate (fractions of the plate).
 const BOULDER = { x: 0.5988, y: 0.2518, r: 0.1518 };
-// Background framing: the plate's place in the first viewport.
-const ART_CENTER = { x: 0.22, y: 0.468 };
+// Background framing: the plate's place in the first viewport. Hero.tsx sets
+// the introduction beside the drawing from these numbers; change both together.
+const ART_CENTER = { x: 0.35, y: 0.468 };
 const ART_SIZE = { ofHeight: 0.737, ofWidth: 0.46 };
 // Plate framing (phones): the drawing fills ~80% of the plate, so the plate
 // is drawn larger than its box to let the drawing fill the box instead.
