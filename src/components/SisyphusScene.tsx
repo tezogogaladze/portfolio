@@ -17,6 +17,9 @@ const ART_SIZE = { ofHeight: 0.737, ofWidth: 0.46 };
 // is drawn larger than its box to let the drawing fill the box instead.
 const PLATE_FILL = 0.86;
 const CELLS_ACROSS = 132; // dither cells across the plate
+// The figure's character grid follows the cursor by this share of its offset
+// from the canvas centre, as in the reference scene.
+const GLYPH_TRACK = 0.47;
 
 // Character ramp for the figure, light to dense (two blanks, as in the reference).
 const GLYPHS = [" ", " ", ".", ":", "-", "=", "+", "*", "#", "%", "@"];
@@ -48,6 +51,10 @@ out vec4 outColor;
 const float PI = 3.14159265;
 const float GLYPHS = ${GLYPHS.length}.0;
 const float HALFTONE_GRAY = 0.616;
+// Motion as the reference scene runs it: each layer's clock gains its speed
+// every frame at 60 fps (dots 0.03, sphere 0.5); uTime is in seconds.
+const float DOT_CLOCK = 0.03 * 60.0;
+const float SPHERE_CLOCK = 0.5 * 60.0;
 
 mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }
 mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c); }
@@ -63,6 +70,9 @@ float pattern(vec2 p) {
   vec2 st = (p - vec2(0.713 * uRes.x, 0.327 * uFrameH)) / spacing;
   float a = 0.4779 * 2.0 * PI;
   st = mat2(cos(a), -sin(a), sin(a), cos(a)) * st;
+  // The dots drift along the turned grid: the reference's st.y -= t * 0.05,
+  // with y flipped here.
+  st.y += uTime * DOT_CLOCK * 0.05;
   float d = length(fract(st) - 0.5);
   float aa = 1.0 / spacing;
   return (1.0 - smoothstep(0.09 - aa, 0.09 + aa, d)) * HALFTONE_GRAY * 0.4;
@@ -86,7 +96,7 @@ float boulder(vec2 q, out bool inside) {
   inside = rr < 1.0;
   if (!inside) return 0.0;
   vec3 n = vec3(d.x, -d.y, -sqrt(1.0 - rr));
-  float t = uTime * 0.02;
+  float t = uTime * SPHERE_CLOCK * 0.02;
   mat3 orient = rotZ(2.7653) * rotY(1.3547) * rotX(-8.6233);
   mat3 spin = rotX(-0.49 * t) * rotY(1.01 * t);
   mat3 m = spin * orient;
@@ -231,7 +241,15 @@ export default function SisyphusScene({ framing = "background" }: { framing?: Fr
       gl.uniform1i(u("uArtTex"), 0);
       gl.uniform1i(u("uAtlasTex"), 1);
       gl.uniform1f(u("uPlate"), framing === "plate" ? 1 : 0);
-      gl.uniform1f(u("uTime"), 0);
+
+      let time = 0; // seconds of motion
+      const glyph = { x: 0, y: 0 }; // the character grid's origin at rest
+      const track = { x: 0, y: 0 }; // its offset from following the cursor
+      const draw = () => {
+        gl.uniform1f(u("uTime"), time);
+        gl.uniform2f(u("uGlyphOrigin"), glyph.x + track.x, glyph.y + track.y);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
 
       const layout = () => {
         const w = canvas.clientWidth;
@@ -264,9 +282,10 @@ export default function SisyphusScene({ framing = "background" }: { framing?: Fr
         gl.uniform3f(u("uArt"), x, y, size);
         gl.uniform3f(u("uBoulder"), x + BOULDER.x * size, y + BOULDER.y * size, BOULDER.r * size);
         gl.uniform1f(u("uCell"), cell);
-        gl.uniform2f(u("uGlyphOrigin"), x, y);
         gl.uniform1f(u("uAtlasLod"), Math.max(0, Math.log2(GLYPH_PX / cell) - 0.5));
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        glyph.x = x;
+        glyph.y = y;
+        draw();
       };
 
       const resizeObserver = new ResizeObserver(layout);
@@ -274,7 +293,55 @@ export default function SisyphusScene({ framing = "background" }: { framing?: Fr
       layout();
       canvas.style.opacity = "1";
 
+      // Motion runs for the large-screen scene only, while it is on screen and
+      // reduced motion is off; the phone plate stays still.
+      const moving = framing === "background";
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let onScreen = true;
+      let raf = 0;
+      let last = 0;
+      const frame = (now: number) => {
+        raf = requestAnimationFrame(frame);
+        if (last && now - last < 1000 / 60 - 1) return; // the reference runs at 60 fps
+        time += last ? Math.min(now - last, 100) / 1000 : 0;
+        last = now;
+        draw();
+      };
+      const run = () => {
+        const go = moving && onScreen && !reduced.matches;
+        if (go && !raf) {
+          last = 0;
+          raf = requestAnimationFrame(frame);
+        } else if (!go && raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      };
+      const follow = (e: PointerEvent) => {
+        if (reduced.matches) return;
+        const r = canvas.getBoundingClientRect();
+        const px = e.clientX - r.left;
+        const py = e.clientY - r.top;
+        if (px < 0 || py < 0 || px > r.width || py > r.height) return;
+        const dpr = canvas.width / r.width;
+        track.x = GLYPH_TRACK * (px - r.width / 2) * dpr;
+        track.y = GLYPH_TRACK * (py - r.height / 2) * dpr;
+      };
+      const visibility = new IntersectionObserver(([entry]) => {
+        onScreen = entry.isIntersecting;
+        run();
+      });
+      if (moving) {
+        visibility.observe(canvas);
+        window.addEventListener("pointermove", follow, { passive: true });
+        reduced.addEventListener("change", run);
+      }
+
       teardown = () => {
+        cancelAnimationFrame(raf);
+        visibility.disconnect();
+        window.removeEventListener("pointermove", follow);
+        reduced.removeEventListener("change", run);
         resizeObserver.disconnect();
         gl.deleteTexture(artTexture);
         gl.deleteTexture(atlasTexture);
