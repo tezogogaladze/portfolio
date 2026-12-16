@@ -1,0 +1,307 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+// Sisyphus plate: a pen trace of the figure in "The Tragedy of Sisyphus"
+// (Sapiens Verbum), the painting supplied as reference; rights not yet cleared.
+// Data texture: red = line art (figure and golden-ratio construction),
+// green = the figure's silhouette, which hides what lies behind him.
+const ART_SRC = "/sisyphus.png";
+
+// The boulder inside the plate (fractions of the plate).
+const BOULDER = { x: 0.5988, y: 0.2518, r: 0.1518 };
+// Background framing: the plate's place in the first viewport.
+const ART_CENTER = { x: 0.22, y: 0.468 };
+const ART_SIZE = { ofHeight: 0.737, ofWidth: 0.46 };
+// Plate framing (phones): the drawing fills ~80% of the plate, so the plate
+// is drawn larger than its box to let the drawing fill the box instead.
+const PLATE_FILL = 0.86;
+const CELLS_ACROSS = 132; // dither cells across the plate
+
+// Character ramp for the figure, light to dense (two blanks, as in the reference).
+const GLYPHS = [" ", " ", ".", ":", "-", "=", "+", "*", "#", "%", "@"];
+const GLYPH_PX = 48;
+
+const VERTEX = `#version 300 es
+void main() {
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+
+const FRAGMENT = `#version 300 es
+precision highp float;
+
+uniform vec2 uRes;         // canvas, device px
+uniform float uFrameH;     // first-viewport height, device px
+uniform float uTime;       // seconds
+uniform vec3 uArt;         // plate top-left x, y and size, device px
+uniform vec3 uBoulder;     // boulder centre x, y and radius, device px
+uniform float uCell;       // dither cell, device px
+uniform vec2 uGlyphOrigin; // origin of the figure's character grid
+uniform float uPlate;      // 1 when the canvas is the plate alone (phones)
+uniform float uAtlasLod;
+uniform sampler2D uArtTex;
+uniform sampler2D uAtlasTex;
+
+out vec4 outColor;
+
+const float PI = 3.14159265;
+const float GLYPHS = ${GLYPHS.length}.0;
+const float HALFTONE_GRAY = 0.616;
+
+mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }
+mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c); }
+mat3 rotZ(float a) { float c = cos(a), s = sin(a); return mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0); }
+
+bool inPlate(vec2 uv) {
+  return all(greaterThanEqual(uv, vec2(0.0))) && all(lessThan(uv, vec2(1.0)));
+}
+
+// Dot pattern: 28.6 rows per frame height, turned 172 degrees, 40% of mid-grey.
+float pattern(vec2 p) {
+  float spacing = uFrameH / 28.6;
+  vec2 st = (p - vec2(0.713 * uRes.x, 0.327 * uFrameH)) / spacing;
+  float a = 0.4779 * 2.0 * PI;
+  st = mat2(cos(a), -sin(a), sin(a), cos(a)) * st;
+  float d = length(fract(st) - 0.5);
+  float aa = 1.0 / spacing;
+  return (1.0 - smoothstep(0.09 - aa, 0.09 + aa, d)) * HALFTONE_GRAY * 0.4;
+}
+
+float field(vec2 p) {
+  float f = pattern(p);
+  if (uPlate > 0.5) {
+    f *= 1.0 - smoothstep(0.36, 0.5, length(p / uRes - 0.5));
+  } else {
+    f *= 1.0 - smoothstep(0.8, 0.9, p.y / uFrameH);
+  }
+  return f;
+}
+
+// The boulder: a glass sphere with a rippled skin that refracts the dots
+// behind it, with a fresnel rim and a highlight from the upper left.
+float boulder(vec2 q, out bool inside) {
+  vec2 d = (q - uBoulder.xy) / uBoulder.z;
+  float rr = dot(d, d);
+  inside = rr < 1.0;
+  if (!inside) return 0.0;
+  vec3 n = vec3(d.x, -d.y, -sqrt(1.0 - rr));
+  float t = uTime * 0.02;
+  mat3 orient = rotZ(2.7653) * rotY(1.3547) * rotX(-8.6233);
+  mat3 spin = rotX(-0.49 * t) * rotY(1.01 * t);
+  mat3 m = spin * orient;
+  vec3 g = 40.0 * vec3(0.70710678, 0.0, 0.70710678);
+  float u = dot(g, m * n);
+  vec3 ripple = sign(sin(u)) * cos(u) * (transpose(m) * g);
+  vec3 nn = normalize(n + 0.00525 * ripple);
+
+  vec2 uv = (q - uBoulder.xy) / vec2(uRes.x, -uFrameH);
+  vec3 rd = vec3(uv * 0.1763, 0.5);
+  vec3 refr = refract(rd, nn, 1.0 / 1.125);
+  float lum = pattern(q + vec2(-refr.x * uRes.x, refr.y * uFrameH));
+  float fres = pow(1.0 - abs(dot(rd, nn)), 8.0) * 0.5;
+  vec3 halfway = normalize(vec3(-0.464, 0.611, -3.0) + rd);
+  float spec = pow(max(dot(nn, halfway), 0.0), 32.01) * 0.5;
+  return lum + fres + spec;
+}
+
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+
+  // Background and boulder, redrawn as halftone circles on the plate's grid.
+  vec2 hc = uArt.xy + (floor((p - uArt.xy) / uCell) + 0.5) * uCell;
+  bool inBoulder;
+  float lum = boulder(hc, inBoulder);
+  if (!inBoulder) lum = field(hc);
+  vec2 huv = (hc - uArt.xy) / uArt.z;
+  if (inPlate(huv)) lum *= 1.0 - textureLod(uArtTex, huv, 0.0).g;
+  float idx = clamp(floor(lum * 9.0 * 5.22), 0.0, 8.0);
+  float radius = idx * 0.05 * uCell;
+  float circle = step(0.5, idx) * (1.0 - smoothstep(radius - 0.6, radius + 0.6, length(p - hc)));
+  float color = 0.92 * HALFTONE_GRAY * circle;
+
+  // The figure: each cell its line touches becomes a character from the
+  // ramp, over a dimmed copy of the drawing. Cells read the plate at half
+  // resolution, as the reference scene's 500 px texture was read, so the
+  // characters bead along every line rather than only where one is hit.
+  vec2 fg = (p - uGlyphOrigin) / uCell;
+  vec2 fc = uGlyphOrigin + (floor(fg) + 0.5) * uCell;
+  vec2 fuv = (fc - uArt.xy) / uArt.z;
+  float v = inPlate(fuv) ? textureLod(uArtTex, fuv, 1.0).r : 0.0;
+  if (v > 0.002) {
+    float gi = clamp(floor(v * GLYPHS * 5.66), 0.0, GLYPHS - 1.0);
+    float si = clamp(floor(v * GLYPHS), 0.0, GLYPHS - 1.0);
+    vec2 cuv = fract(fg);
+    float glyph = smoothstep(0.0, 1.0, textureLod(uAtlasTex, vec2((gi + cuv.x) / GLYPHS, cuv.y), uAtlasLod).r);
+    float tint = clamp((v - si * 0.04) * 1.4, 0.0, 1.0);
+    vec2 puv = (p - uArt.xy) / uArt.z;
+    // Biased one mip level sharper: when the plate shows smaller than its
+    // texture, the default level would blur the hatching into gray.
+    float crisp = inPlate(puv) ? texture(uArtTex, puv, -1.0).r : 0.0;
+    color = (1.0 - v) * color + 0.44 * crisp + 0.56 * glyph * tint;
+  }
+
+  outColor = vec4(vec3(min(color, 1.0)), 1.0);
+}`;
+
+function compile(gl: WebGL2RenderingContext, type: number, source: string) {
+  const shader = gl.createShader(type)!;
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    console.error(gl.getShaderInfoLog(shader));
+    return null;
+  }
+  return shader;
+}
+
+function buildAtlas(fontFamily: string) {
+  const canvas = document.createElement("canvas");
+  canvas.width = GLYPH_PX * GLYPHS.length;
+  canvas.height = GLYPH_PX;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#fff";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `500 ${GLYPH_PX * 0.85}px ${fontFamily}`;
+  GLYPHS.forEach((glyph, i) => {
+    ctx.fillText(glyph, i * GLYPH_PX + GLYPH_PX / 2, GLYPH_PX * 0.54);
+  });
+  return canvas;
+}
+
+function upload(gl: WebGL2RenderingContext, source: TexImageSource) {
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return texture;
+}
+
+type Framing = "background" | "plate";
+
+export default function SisyphusScene({ framing = "background" }: { framing?: Framing }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current!;
+    let disposed = false;
+    let started = false;
+    let teardown = () => {};
+
+    // Only the instance that is displayed starts; a hidden one has no size.
+    async function start() {
+      started = true;
+      const gl = canvas.getContext("webgl2", {
+        alpha: false,
+        antialias: false,
+        powerPreference: "low-power",
+      });
+      const vs = gl && compile(gl, gl.VERTEX_SHADER, VERTEX);
+      const fs = gl && compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
+      if (!gl || !vs || !fs) {
+        canvas.classList.add("stars-bg");
+        return;
+      }
+      const program = gl.createProgram();
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      gl.useProgram(program);
+      const u = (name: string) => gl.getUniformLocation(program, name);
+
+      const fontFamily = getComputedStyle(canvas).fontFamily;
+      const art = new Image();
+      art.src = ART_SRC;
+      await Promise.all([art.decode(), document.fonts.load(`500 48px ${fontFamily}`)]);
+      if (disposed) return;
+
+      // The plate is data, not a picture: upload its channels untouched.
+      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+      gl.activeTexture(gl.TEXTURE0);
+      const artTexture = upload(gl, art);
+      gl.activeTexture(gl.TEXTURE1);
+      const atlasTexture = upload(gl, buildAtlas(fontFamily));
+      gl.uniform1i(u("uArtTex"), 0);
+      gl.uniform1i(u("uAtlasTex"), 1);
+      gl.uniform1f(u("uPlate"), framing === "plate" ? 1 : 0);
+      gl.uniform1f(u("uTime"), 0);
+
+      const layout = () => {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (!w || !h) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+
+        let frameH: number;
+        let size: number;
+        let x: number;
+        let y: number;
+        if (framing === "plate") {
+          frameH = canvas.height;
+          size = Math.min(canvas.width, canvas.height) / PLATE_FILL;
+          x = (canvas.width - size) / 2;
+          y = (canvas.height - size) / 2;
+        } else {
+          const viewH = Math.min(h, window.innerHeight);
+          frameH = viewH * dpr;
+          size = Math.min(viewH * ART_SIZE.ofHeight, w * ART_SIZE.ofWidth) * dpr;
+          x = w * ART_CENTER.x * dpr - size / 2;
+          y = viewH * ART_CENTER.y * dpr - size / 2;
+        }
+        const cell = size / CELLS_ACROSS;
+        gl.uniform2f(u("uRes"), canvas.width, canvas.height);
+        gl.uniform1f(u("uFrameH"), frameH);
+        gl.uniform3f(u("uArt"), x, y, size);
+        gl.uniform3f(u("uBoulder"), x + BOULDER.x * size, y + BOULDER.y * size, BOULDER.r * size);
+        gl.uniform1f(u("uCell"), cell);
+        gl.uniform2f(u("uGlyphOrigin"), x, y);
+        gl.uniform1f(u("uAtlasLod"), Math.max(0, Math.log2(GLYPH_PX / cell) - 0.5));
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+
+      const resizeObserver = new ResizeObserver(layout);
+      resizeObserver.observe(canvas);
+      layout();
+      canvas.style.opacity = "1";
+
+      teardown = () => {
+        resizeObserver.disconnect();
+        gl.deleteTexture(artTexture);
+        gl.deleteTexture(atlasTexture);
+        gl.deleteProgram(program);
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      };
+    }
+
+    const sizeWatch = new ResizeObserver(() => {
+      if (!started && canvas.clientWidth > 0) {
+        sizeWatch.disconnect();
+        start();
+      }
+    });
+    sizeWatch.observe(canvas);
+
+    return () => {
+      disposed = true;
+      sizeWatch.disconnect();
+      teardown();
+    };
+  }, [framing]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="block h-full w-full opacity-0 transition-opacity duration-1000 ease-out motion-reduce:transition-none"
+    />
+  );
+}

@@ -1,80 +1,88 @@
-import { projects } from "@/data/content";
-import SectionHeading from "./SectionHeading";
+import { projects, type Project } from "@/data/content";
+import { ArrowUpRightIcon } from "./icons";
+
+const tick = "pointer-events-none absolute hidden size-2 border-white group-hover:block group-focus-within:block";
+
+function ProjectRow({ project }: { project: Project }) {
+  return (
+    <li className="group relative border-b border-white/20">
+      <span className={`${tick} -left-px -top-px border-l border-t`} aria-hidden="true" />
+      <span className={`${tick} -bottom-px -right-px border-b border-r`} aria-hidden="true" />
+
+      <div className="grid gap-y-4 py-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-8 lg:py-10">
+        <h3 className="text-base font-bold uppercase leading-snug tracking-[0.08em] text-white lg:col-span-5 lg:text-xl">
+          <a
+            href={project.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="after:absolute after:inset-0 focus-visible:outline-none"
+          >
+            <span className="-mx-1 box-decoration-clone px-1 group-focus-within:bg-white group-focus-within:text-black group-hover:bg-white group-hover:text-black">
+              {project.title}
+            </span>
+            <ArrowUpRightIcon size={16} className="ml-2 inline-block align-[-2px]" />
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
+        </h3>
+
+        <p className="max-w-[65ch] text-sm leading-relaxed text-white/60 lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1">
+          {project.description}
+        </p>
+
+        <div className="lg:col-span-5 lg:row-start-2">
+          <ul
+            className="flex flex-wrap gap-y-1 text-[10px] uppercase tracking-wider text-white/50 lg:text-[11px]"
+            aria-label="Technologies used"
+          >
+            {project.technologies.map((tech) => (
+              <li key={tech} className="after:mx-2 after:text-white/25 after:content-['/'] last:after:content-none">
+                {tech}
+              </li>
+            ))}
+          </ul>
+          {project.repoUrl ? (
+            <a
+              href={project.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative z-10 mt-2 inline-flex min-h-10 items-center gap-1.5 text-[10px] uppercase tracking-wider text-white/60 transition-colors hover:text-white lg:text-[11px]"
+            >
+              Source
+              <ArrowUpRightIcon size={10} />
+              <span className="sr-only">for {project.title} on GitHub (opens in a new tab)</span>
+            </a>
+          ) : null}
+        </div>
+      </div>
+    </li>
+  );
+}
 
 export default function ProjectsSection() {
   return (
-    <section
-      id="projects"
-      className="mb-16 scroll-mt-16 md:mb-24 lg:mb-36 lg:scroll-mt-24"
-      aria-label="Selected projects"
-    >
-      <SectionHeading>Featured projects</SectionHeading>
-      <div>
-        <ol className="group/list">
-          {projects.map((project, i) => (
-            <li key={i} className="mb-12">
-              <div className="group relative grid pb-1 transition-all lg:hover:!opacity-100 lg:group-hover/list:opacity-50">
-                <div className="absolute -inset-x-4 -inset-y-4 z-0 hidden rounded-md transition-colors motion-reduce:transition-none lg:-inset-x-6 lg:block lg:group-hover:bg-[var(--card-hover-bg)] lg:group-hover:shadow-[inset_0_1px_0_0_var(--card-hover-edge)]" />
+    <section id="projects" aria-labelledby="projects-title" className="relative bg-black">
+      <div className="container mx-auto px-6 py-20 lg:px-8 lg:py-32">
+        <div className="mb-6 flex items-start gap-3 lg:mb-8">
+          <h2
+            id="projects-title"
+            className="text-2xl font-bold uppercase leading-tight tracking-[0.1em] text-white lg:text-4xl"
+          >
+            Featured projects
+          </h2>
+          <span className="mt-0.5 text-[10px] text-white/50 lg:mt-1 lg:text-xs" aria-hidden="true">
+            {String(projects.length).padStart(2, "0")}
+          </span>
+        </div>
 
-                <div className="z-10">
-                  <h3 className="font-medium leading-snug text-slate-200">
-                    <a
-                      href={project.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group/link inline-flex items-baseline text-base font-medium leading-tight text-slate-200 hover:text-[color:var(--nav-hover-text)] focus-visible:text-[color:var(--nav-hover-text)]"
-                      aria-label={`${project.title} (opens in a new tab)`}
-                    >
-                      <span className="absolute -inset-x-4 -inset-y-2.5 hidden rounded md:-inset-x-6 md:-inset-y-4 lg:block" />
-                      <span>
-                        {project.title}
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 20 20"
-                          fill="currentColor"
-                          className="ml-1 inline-block h-4 w-4 shrink-0 translate-y-px transition-transform group-hover/link:-translate-y-1 group-hover/link:translate-x-1 group-focus-visible/link:-translate-y-1 group-focus-visible/link:translate-x-1 motion-reduce:transition-none"
-                          aria-hidden="true"
-                        >
-                          <path
-                            fillRule="evenodd"
-                            d="M5.22 14.78a.75.75 0 001.06 0l7.22-7.22v5.69a.75.75 0 001.5 0v-7.5a.75.75 0 00-.75-.75h-7.5a.75.75 0 000 1.5h5.69l-7.22 7.22a.75.75 0 000 1.06z"
-                            clipRule="evenodd"
-                          />
-                        </svg>
-                      </span>
-                    </a>
-                    {project.repoUrl ? (
-                      <span className="mt-1 block text-xs font-medium normal-case tracking-normal text-slate-500">
-                        <a
-                          href={project.repoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="transition-colors hover:text-[color:var(--nav-hover-text)] focus-visible:text-[color:var(--nav-hover-text)]"
-                          aria-label={`${project.title} source on GitHub (opens in a new tab)`}
-                        >
-                          GitHub
-                        </a>
-                      </span>
-                    ) : null}
-                  </h3>
-                  <p className="mt-2 text-sm leading-normal text-slate-400">
-                    {project.description}
-                  </p>
-                  <ul
-                    className="mt-2 flex flex-wrap"
-                    aria-label="Technologies used"
-                  >
-                    {project.technologies.map((tech) => (
-                      <li key={tech} className="mr-1.5 mt-2">
-                        <span className="flex items-center rounded-full bg-[rgba(168,85,247,0.12)] px-3 py-1 text-xs font-medium leading-5 text-[color:var(--nav-active-rule)]">
-                          {tech}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </li>
+        <div className="flex items-center gap-2 opacity-60" aria-hidden="true">
+          <div className="h-px w-8 bg-white" />
+          <span className="text-[10px] tracking-wider text-white">∞</span>
+          <div className="h-px flex-1 bg-white" />
+        </div>
+
+        <ol>
+          {projects.map((project) => (
+            <ProjectRow key={project.title} project={project} />
           ))}
         </ol>
       </div>

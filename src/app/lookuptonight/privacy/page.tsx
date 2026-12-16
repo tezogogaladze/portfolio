@@ -10,24 +10,24 @@ export default function LookUpTonightPrivacyPage() {
   return (
     <main className="mx-auto min-h-screen max-w-[44rem] px-6 py-12 md:px-8 md:py-16">
       <header className="mb-10">
-        <h1 className="text-3xl font-bold tracking-tight text-slate-100 sm:text-4xl">
+        <h1 className="text-2xl font-bold uppercase leading-tight tracking-[0.1em] text-white sm:text-3xl">
           Privacy Policy
         </h1>
-        <p className="mt-3 text-base text-slate-300">
+        <p className="mt-3 text-base text-white/70">
           LookUpTonight — Is tonight worth it?
         </p>
-        <p className="mt-4 rounded-md border border-slate-700/70 bg-slate-900/40 px-4 py-3 text-sm text-slate-300">
+        <p className="mt-6 border border-white/20 px-4 py-3 text-sm leading-relaxed text-white/80">
           No account. No ads. Location is used only for weather and sky forecasts at spots you choose.
         </p>
-        <div className="mt-5 space-y-1 text-sm text-slate-400">
+        <div className="mt-5 space-y-1 text-xs uppercase tracking-wider text-white/50">
           <p>Effective date: May 30, 2026</p>
           <p>Last updated: May 30, 2026</p>
         </div>
       </header>
 
-      <article className="space-y-8 text-[15px] leading-7 text-slate-300">
+      <article className="space-y-10 text-sm leading-7 text-white/70 marker:text-white/40">
         <section aria-labelledby="intro">
-          <h2 id="intro" className="text-xl font-semibold text-slate-100">
+          <h2 id="intro" className="border-t border-white/20 pt-6 text-base font-bold uppercase tracking-[0.08em] text-white">
             Privacy Policy — LookUpTonight
           </h2>
           <p className="mt-3">
@@ -42,7 +42,7 @@ export default function LookUpTonightPrivacyPage() {
             Contact:{" "}
             <a
               href="mailto:tezogogaladze@gmail.com"
-              className="text-[color:var(--nav-hover-text)] underline decoration-slate-600 underline-offset-2 hover:decoration-[color:var(--nav-active-rule)]"
+              className="text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white"
             >
               tezogogaladze@gmail.com
             </a>
@@ -50,7 +50,7 @@ export default function LookUpTonightPrivacyPage() {
         </section>
 
         <section aria-labelledby="summary">
-          <h2 id="summary" className="text-xl font-semibold text-slate-100">
+          <h2 id="summary" className="border-t border-white/20 pt-6 text-base font-bold uppercase tracking-[0.08em] text-white">
             1. Summary
           </h2>
           <p className="mt-3">LookUpTonight helps you decide whether tonight is worth going outside to stargaze. The App:</p>
@@ -65,11 +65,11 @@ export default function LookUpTonightPrivacyPage() {
         </section>
 
         <section aria-labelledby="collect">
-          <h2 id="collect" className="text-xl font-semibold text-slate-100">
+          <h2 id="collect" className="border-t border-white/20 pt-6 text-base font-bold uppercase tracking-[0.08em] text-white">
             2. Information We Collect
           </h2>
 
-          <h3 className="mt-5 text-base font-semibold text-slate-100">2.1 Location (optional)</h3>
+          <h3 className="mt-6 text-sm font-bold uppercase tracking-wider text-white/90">2.1 Location (optional)</h3>
           <p className="mt-2">
             If you choose “Use current location” or search for a city/address, the App uses geographic coordinates
             (latitude and longitude) to:
@@ -89,7 +89,7 @@ export default function LookUpTonightPrivacyPage() {
             change your observing spot.
           </p>
 
-          <h3 className="mt-5 text-base font-semibold text-slate-100">2.2 Location data you save on device</h3>
+          <h3 className="mt-6 text-sm font-bold uppercase tracking-wider text-white/90">2.2 Location data you save on device</h3>
           <p className="mt-2">The App may store on your device:</p>
           <ul className="mt-3 list-disc space-y-2 pl-6">
             <li>Saved observing spots (name + coordinates)</li>
@@ -102,15 +102,15 @@ export default function LookUpTonightPrivacyPage() {
             user account server and do not receive your saved spots unless you contact us directly.
           </p>
 
-          <h3 className="mt-5 text-base font-semibold text-slate-100">2.3 Data sent to third parties</h3>
+          <h3 className="mt-6 text-sm font-bold uppercase tracking-wider text-white/90">2.3 Data sent to third parties</h3>
           <p className="mt-2">When you use LookUpTonight, the App may send the following to external services:</p>
-          <p className="mt-3 font-medium text-slate-200">
+          <p className="mt-3 font-medium text-white/90">
             OpenWeather (
             <a
               href="https://openweathermap.org/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[color:var(--nav-hover-text)] underline decoration-slate-600 underline-offset-2 hover:decoration-[color:var(--nav-active-rule)]"
+              className="text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white"
             >
               https://openweathermap.org/
             </a>
@@ -121,13 +121,13 @@ export default function LookUpTonightPrivacyPage() {
             <li>Governed by OpenWeather’s terms and privacy practices</li>
           </ul>
 
-          <p className="mt-3 font-medium text-slate-200">
+          <p className="mt-3 font-medium text-white/90">
             Open Notify (
             <a
               href="http://open-notify.org/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[color:var(--nav-hover-text)] underline decoration-slate-600 underline-offset-2 hover:decoration-[color:var(--nav-active-rule)]"
+              className="text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white"
             >
               http://open-notify.org/
             </a>
@@ -139,7 +139,7 @@ export default function LookUpTonightPrivacyPage() {
           </ul>
           <p className="mt-3">We do not send your name, email, or Apple ID to these services.</p>
 
-          <h3 className="mt-5 text-base font-semibold text-slate-100">2.4 Data processed on device</h3>
+          <h3 className="mt-6 text-sm font-bold uppercase tracking-wider text-white/90">2.4 Data processed on device</h3>
           <p className="mt-2">The App processes the following locally without sending it to our servers:</p>
           <ul className="mt-3 list-disc space-y-2 pl-6">
             <li>Stargazing scores and checklists</li>
@@ -148,7 +148,7 @@ export default function LookUpTonightPrivacyPage() {
             <li>Cached weather and ISS responses (stored on device to improve performance and offline use)</li>
           </ul>
 
-          <h3 className="mt-5 text-base font-semibold text-slate-100">2.5 Information we do not collect</h3>
+          <h3 className="mt-6 text-sm font-bold uppercase tracking-wider text-white/90">2.5 Information we do not collect</h3>
           <p className="mt-2">In the current version, LookUpTonight does not collect:</p>
           <ul className="mt-3 list-disc space-y-2 pl-6">
             <li>Email addresses or passwords (no account system)</li>
@@ -164,7 +164,7 @@ export default function LookUpTonightPrivacyPage() {
         </section>
 
         <section aria-labelledby="use">
-          <h2 id="use" className="text-xl font-semibold text-slate-100">
+          <h2 id="use" className="border-t border-white/20 pt-6 text-base font-bold uppercase tracking-[0.08em] text-white">
             3. How We Use Information
           </h2>
           <p className="mt-3">We use the information described above solely to:</p>
@@ -179,7 +179,7 @@ export default function LookUpTonightPrivacyPage() {
         </section>
 
         <section aria-labelledby="legal-bases">
-          <h2 id="legal-bases" className="text-xl font-semibold text-slate-100">
+          <h2 id="legal-bases" className="border-t border-white/20 pt-6 text-base font-bold uppercase tracking-[0.08em] text-white">
             4. Legal Bases (where applicable)
           </h2>
           <p className="mt-3">If you are in the EEA/UK, our legal bases may include:</p>
@@ -191,7 +191,7 @@ export default function LookUpTonightPrivacyPage() {
         </section>
 
         <section aria-labelledby="retention">
-          <h2 id="retention" className="text-xl font-semibold text-slate-100">
+          <h2 id="retention" className="border-t border-white/20 pt-6 text-base font-bold uppercase tracking-[0.08em] text-white">
             5. Data Retention
           </h2>
           <ul className="mt-3 list-disc space-y-2 pl-6">
@@ -205,7 +205,7 @@ export default function LookUpTonightPrivacyPage() {
         </section>
 
         <section aria-labelledby="children">
-          <h2 id="children" className="text-xl font-semibold text-slate-100">
+          <h2 id="children" className="border-t border-white/20 pt-6 text-base font-bold uppercase tracking-[0.08em] text-white">
             6. Children’s Privacy
           </h2>
           <p className="mt-3">
@@ -216,7 +216,7 @@ export default function LookUpTonightPrivacyPage() {
         </section>
 
         <section aria-labelledby="rights">
-          <h2 id="rights" className="text-xl font-semibold text-slate-100">
+          <h2 id="rights" className="border-t border-white/20 pt-6 text-base font-bold uppercase tracking-[0.08em] text-white">
             7. Your Choices and Rights
           </h2>
           <p className="mt-3">You can:</p>
@@ -231,7 +231,7 @@ export default function LookUpTonightPrivacyPage() {
             not operate user accounts, most data is already under your control on your device. Contact us at{" "}
             <a
               href="mailto:tezogogaladze@gmail.com"
-              className="text-[color:var(--nav-hover-text)] underline decoration-slate-600 underline-offset-2 hover:decoration-[color:var(--nav-active-rule)]"
+              className="text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white"
             >
               tezogogaladze@gmail.com
             </a>{" "}
@@ -240,7 +240,7 @@ export default function LookUpTonightPrivacyPage() {
         </section>
 
         <section aria-labelledby="transfers">
-          <h2 id="transfers" className="text-xl font-semibold text-slate-100">
+          <h2 id="transfers" className="border-t border-white/20 pt-6 text-base font-bold uppercase tracking-[0.08em] text-white">
             8. International Transfers
           </h2>
           <p className="mt-3">
@@ -251,7 +251,7 @@ export default function LookUpTonightPrivacyPage() {
         </section>
 
         <section aria-labelledby="security">
-          <h2 id="security" className="text-xl font-semibold text-slate-100">
+          <h2 id="security" className="border-t border-white/20 pt-6 text-base font-bold uppercase tracking-[0.08em] text-white">
             9. Security
           </h2>
           <p className="mt-3">
@@ -261,7 +261,7 @@ export default function LookUpTonightPrivacyPage() {
         </section>
 
         <section aria-labelledby="third-party">
-          <h2 id="third-party" className="text-xl font-semibold text-slate-100">
+          <h2 id="third-party" className="border-t border-white/20 pt-6 text-base font-bold uppercase tracking-[0.08em] text-white">
             10. Third-Party Links and Services
           </h2>
           <p className="mt-3">
@@ -276,7 +276,7 @@ export default function LookUpTonightPrivacyPage() {
         </section>
 
         <section aria-labelledby="changes">
-          <h2 id="changes" className="text-xl font-semibold text-slate-100">
+          <h2 id="changes" className="border-t border-white/20 pt-6 text-base font-bold uppercase tracking-[0.08em] text-white">
             11. Changes to This Policy
           </h2>
           <p className="mt-3">
@@ -287,7 +287,7 @@ export default function LookUpTonightPrivacyPage() {
         </section>
 
         <section aria-labelledby="contact">
-          <h2 id="contact" className="text-xl font-semibold text-slate-100">
+          <h2 id="contact" className="border-t border-white/20 pt-6 text-base font-bold uppercase tracking-[0.08em] text-white">
             12. Contact
           </h2>
           <p className="mt-3">Tezo Gogaladze</p>
@@ -295,7 +295,7 @@ export default function LookUpTonightPrivacyPage() {
             Email:{" "}
             <a
               href="mailto:tezogogaladze@gmail.com"
-              className="text-[color:var(--nav-hover-text)] underline decoration-slate-600 underline-offset-2 hover:decoration-[color:var(--nav-active-rule)]"
+              className="text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white"
             >
               tezogogaladze@gmail.com
             </a>
@@ -306,7 +306,7 @@ export default function LookUpTonightPrivacyPage() {
               href="https://tezogogaladze.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[color:var(--nav-hover-text)] underline decoration-slate-600 underline-offset-2 hover:decoration-[color:var(--nav-active-rule)]"
+              className="text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white"
             >
               https://tezogogaladze.com
             </a>
@@ -314,9 +314,9 @@ export default function LookUpTonightPrivacyPage() {
         </section>
       </article>
 
-      <footer className="mt-12 border-t border-slate-800 pt-6 text-sm text-slate-400">
+      <footer className="mt-16 border-t border-white/20 pt-6 text-xs uppercase tracking-wider text-white/60">
         <p>
-          <Link href="/" className="hover:text-[color:var(--nav-hover-text)]">
+          <Link href="/" className="transition-colors hover:text-white">
             ← Back to portfolio home
           </Link>
         </p>
