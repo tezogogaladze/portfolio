@@ -293,9 +293,7 @@ export default function SisyphusScene({ framing = "background" }: { framing?: Fr
       layout();
       canvas.style.opacity = "1";
 
-      // Motion runs for the large-screen scene only, while it is on screen and
-      // reduced motion is off; the phone plate stays still.
-      const moving = framing === "background";
+      // Motion runs while the scene is on screen and reduced motion is off.
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
       let onScreen = true;
       let raf = 0;
@@ -308,7 +306,7 @@ export default function SisyphusScene({ framing = "background" }: { framing?: Fr
         draw();
       };
       const run = () => {
-        const go = moving && onScreen && !reduced.matches;
+        const go = onScreen && !reduced.matches;
         if (go && !raf) {
           last = 0;
           raf = requestAnimationFrame(frame);
@@ -331,10 +329,11 @@ export default function SisyphusScene({ framing = "background" }: { framing?: Fr
         onScreen = entry.isIntersecting;
         run();
       });
-      if (moving) {
-        visibility.observe(canvas);
+      visibility.observe(canvas);
+      reduced.addEventListener("change", run);
+      // Only the large-screen scene follows the cursor; the phone plate has none.
+      if (framing === "background") {
         window.addEventListener("pointermove", follow, { passive: true });
-        reduced.addEventListener("change", run);
       }
 
       teardown = () => {

@@ -48,7 +48,7 @@ export default function Hero() {
       <div className="relative z-10 mt-[5vh] flex min-h-svh items-center justify-end pt-16 lg:pt-0">
         <div className="w-full px-6 lg:w-1/2 lg:px-16 lg:pr-[10%]">
           <div className="relative max-w-lg lg:ml-auto">
-            {/* Phones get the plate as a still above the introduction. Its
+            {/* Phones get the plate above the introduction. Its
                 height cap keeps the buttons clear of the scroll cue on short
                 screens (90svh − 400px is what the rest of the hero leaves). */}
             <div
